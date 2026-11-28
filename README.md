@@ -33,3 +33,26 @@ conda env create -f environment.yaml -n antibody_developtability
 ```bash
 conda activate antibody_developtability
 ```
+
+Binding and stability scoring needs tmol, which is left out of the environment
+file because the wheel is specific to your PyTorch CUDA build:
+
+```bash
+pip install "tmol[cu13]"          # or tmol[cu12]
+```
+
+The pipeline runs without it and stops after the developability metrics.
+
+**AbMPNN** needs its weights and a ProteinMPNN-compatible checkout, because it
+published weights but no inference code:
+
+```bash
+mkdir -p models
+curl -L -o models/abmpnn.pt \
+  "https://zenodo.org/records/8164693/files/abmpnn.pt?download=1"
+sha256sum models/abmpnn.pt
+# fd41b40ee0f51974d73e1acb754cd8acaa36b3327543d5d28bcf4aa4e07b4a1b
+
+git clone https://github.com/dauparas/LigandMPNN
+export LIGANDMPNN_DIR=/path/to/LigandMPNN
+```
