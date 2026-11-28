@@ -36,7 +36,7 @@ def _default_source(path: Path) -> str:
     return "predicted" if path.suffix.lower() in CIF_SUFFIXES else "crystal"
 
 
-def ingest_complex(
+def input_complex(
     input_path: str | Path,
     out_dir: str | Path,
     *,
@@ -242,7 +242,7 @@ def main() -> None:
     parser.add_argument("--contact-cutoff", type=float, default=CONTACT_CUTOFF)
     args = parser.parse_args()
 
-    report = ingest_complex(
+    report = input_complex(
         args.input,
         args.out_dir,
         name=args.name,
