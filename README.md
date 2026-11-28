@@ -16,3 +16,20 @@ Takes lead antibody and its antigen complex, generates CDR variants by inverse f
 | 6. TAP | in-house, from primary sources | total CDR length, PSH, PPC, PNC, SFvCSP + green/amber/red flags |
 | 7. SAP | in-house | spatial aggregation propensity, per-residue and total |
 | 8. Rank | Pareto non-dominated sorting | layered ranking on the ΔΔG objectives |
+
+
+## Installation
+1. Install Conda
+2. Clone this repository
+```bash
+git clone https://github.com/Kash-Pandz/antibody_developtability_triage.git
+cd antibody_developtability_triage
+```
+3. Create the environment
+```bash
+conda env create -f environment.yaml
+```
+4. Activate the environment
+```bash
+conda activate openmm_sim
+```
