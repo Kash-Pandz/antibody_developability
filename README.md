@@ -23,7 +23,7 @@ Takes lead antibody and its antigen complex, generates CDR variants by inverse f
 2. Clone this repository
 ```bash
 git clone https://github.com/Kash-Pandz/antibody_developtability_triage.git
-cd antibody_developtability_triage
+cd antibody_developtability
 ```
 3. Create the environment
 ```bash
