@@ -1,6 +1,6 @@
-# conda env create -f environment.yml -n antibody_developtability_triage
+# conda env create -f environment.yml -n antibody_developtability
 
-name: antibody_developtability_triage
+name: antibody_developtability
 
 channels:
   - conda-forge
