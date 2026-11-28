@@ -43,7 +43,7 @@ pip install "tmol[cu13]"          # or tmol[cu12]
 
 The pipeline runs without it and stops after the developability metrics.
 
-**AbMPNN** needs its weights and a ProteinMPNN-compatible checkout, because it
+AbMPNN needs its weights and a ProteinMPNN-compatible checkout, because it
 published weights but no inference code:
 
 ```bash
@@ -56,3 +56,37 @@ sha256sum models/abmpnn.pt
 git clone https://github.com/dauparas/LigandMPNN
 export LIGANDMPNN_DIR=/path/to/LigandMPNN
 ```
+
+## Run
+
+Input the starting complex once per target - a cofolded model (AF3 or similar) or a experimental structure:
+
+```bash
+python -m pipeline.complex_io --input model.cif --out-dir example/
+```
+
+This detects which chains are VH, VL and antigen rather than taking them on
+trust, renumbers the variable domains to IMGT, repairs a crystal structure with
+PDBFixer, and reports the paratope, epitope and per-region confidence.
+
+Missing side-chain atoms are rebuilt; missing *residues* are reported as chain
+breaks and flagged if they fall in a CDR, but not modelled unless you pass
+`--rebuild-missing-residues` — a rebuilt CDR loop is a prediction carrying a
+crystal structure's provenance.
+
+Then run the pipeline against the normalised complex, which needs no chain
+flags:
+
+```bash
+python -m pipeline.cli \
+  --heavy  QVQLVQSGAEVKKPGASVKVSCKASGYTFTSYYMHW... \
+  --light  DIQMTQSPSSLSASVGDRVTITCRASQGISSALAWY... \
+  --output-dir ./output \
+  --num-seqs 20
+```
+
+Add `--complex-structure parent_complex.pdb` to enable binding and stability
+scoring and the Pareto ranking; without it the run stops after the
+developability metrics. `python -m pipeline.cli --help` lists everything.
+
+
