@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pipeline.complex_io import ingest_complex
+from pipeline.complex_io import input_complex
 from pipeline.utils import structure_prep as prep
 
 EXAMPLE = Path(__file__).parent.parent / "example"
