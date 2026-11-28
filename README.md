@@ -94,11 +94,11 @@ developability metrics. `python -m pipeline.cli --help` lists everything.
 
 * Raybould et al., *Five computational developability guidelines for
   therapeutic antibody profiling*, PNAS 2019; and the updated TAP protocol,
-  2024 - TAP metrics and thresholds.
+  2024.
 * Chennamsetty et al., *Design of therapeutic proteins with enhanced stability*,
-  PNAS 2009 - SAP.
-* Abanades et al., *ImmuneBuilder*, Commun Biol 2023 - ABodyBuilder2.
+  PNAS 2009.
+* Abanades et al., *ImmuneBuilder*, Commun Biol 2023.
 * Dreyer et al., *Inverse folding for antibody sequence design using deep
-  learning*, arXiv:2310.19513 - AbMPNN.
+  learning*, arXiv:2310.19513.
 * Dauparas et al., *Robust deep learning-based protein sequence design using
   ProteinMPNN*, Science 2022.
