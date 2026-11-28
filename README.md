@@ -27,9 +27,9 @@ cd antibody_developtability_triage
 ```
 3. Create the environment
 ```bash
-conda env create -f environment.yaml
+conda env create -f environment.yaml -n antibody_developtability
 ```
 4. Activate the environment
 ```bash
-conda activate openmm_sim
+conda activate antibody_developtability
 ```
