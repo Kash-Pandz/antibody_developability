@@ -276,7 +276,7 @@ def renumber_variable_domain(
     }
 
 
-def check_CRUCIAL(numbering: list[tuple[int, str, str]], name: str) -> dict:
+def check_crucial(numbering: list[tuple[int, str, str]], name: str) -> dict:
     """
     Confirm the IMGT crucial residues sit at their canonical positions.
 
