@@ -71,8 +71,7 @@ PDBFixer, and reports the paratope, epitope and per-region confidence.
 
 Missing side-chain atoms are rebuilt; missing *residues* are reported as chain
 breaks and flagged if they fall in a CDR, but not modelled unless you pass
-`--rebuild-missing-residues` - a rebuilt CDR loop is a prediction carrying a
-crystal structure's provenance.
+`--rebuild-missing-residues`
 
 Then run the pipeline against the normalised complex, which needs no chain
 flags:
