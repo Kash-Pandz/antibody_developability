@@ -165,7 +165,7 @@ def test_the_paratope_is_mostly_cdr_for_a_real_complex():
     assert interface["cdr_fraction_of_paratope"] > 0.5
 
 
-# --- output contract --------------------------------------------------------
+# output tests
 
 @pytest.fixture(scope="module")
 def ingested(tmp_path_factory):
