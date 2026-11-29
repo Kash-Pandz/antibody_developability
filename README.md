@@ -54,7 +54,7 @@ cd antibody_developtability
 ```
 3. Create the environment
 ```bash
-conda env create -f environment.yaml -n antibody_developtability
+conda env create -f environment.yml -n antibody_developtability
 ```
 4. Activate the environment
 ```bash
