@@ -28,7 +28,7 @@ def make_domain_at(pairs, chain: str = "H", domain_id: str = "t"):
     }
 
 
-# --- region classification -------------------------------------------------
+# region classification tests
 
 @pytest.mark.parametrize(
     "pos,expected",
@@ -63,7 +63,7 @@ def test_unknown_chain_falls_back_to_framework():
     assert classify_region(87, "X") == "framework"
 
 
-# --- motif scanning --------------------------------------------------------
+# motif scanning tests
 
 def test_each_motif_class_is_detected():
     # NG deamidation, DG isomerisation, DP fragmentation, M oxidation,
@@ -109,7 +109,7 @@ def test_vernier_flag_is_set():
     assert hit["is_vernier"] is True
 
 
-# --- aggregation ---------------------------------------------------------
+# concatenation tests
 
 def test_scan_domains_concatenates_across_chains():
     heavy = make_domain("CNGC", chain="H")
@@ -120,7 +120,7 @@ def test_scan_domains_concatenates_across_chains():
 
 
 
-# --- motif coverage added after review -------------------------------------
+# motif coverage tests
 
 def test_tryptophan_oxidation_is_detected():
     """Trp oxidation was missing from the motif set entirely."""
@@ -167,7 +167,7 @@ def test_motifs_carry_a_risk_annotation():
     assert risk["NT"] == "moderate"
 
 
-# --- cysteine accounting ---------------------------------------------------
+# cysteine counting tests
 
 def test_an_even_count_above_two_is_not_called_unpaired():
     """Four cysteines is most likely a second, engineered disulfide.
