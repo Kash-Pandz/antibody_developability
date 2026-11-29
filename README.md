@@ -24,7 +24,7 @@ An antibody developtability pipeline serving to de-risk candidates in silico bef
 - Structural Fv Charge Symmetry Parameter (SFvCSP) - measures charge balance between the heavy and light chains; extreme asymmetry increases self-association and viscosity.
 
 ### Spatial Aggregation Propensity 
-- identifies aggregation prone regions on antibody surface 
+- Identifies aggregation prone regions on antibody surface.
 
 
 
