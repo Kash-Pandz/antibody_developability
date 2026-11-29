@@ -1,5 +1,5 @@
 """
-Tests for starting-complex ingestion.
+Tests for starting complex input.
 """
 
 from pathlib import Path
@@ -20,7 +20,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-# --- chain detection --------------------------------------------------------
+# chain detection tests
 
 def test_opposite_chain_conventions_are_both_detected():
     """The whole point: neither file's convention is assumed."""
@@ -51,10 +51,10 @@ def test_ambiguous_chains_raise_rather_than_guess(tmp_path):
         prep.detect_chains(doubled)
 
 
-# --- numbering --------------------------------------------------------------
+# numbering tests
 
 def test_constant_domains_are_trimmed_away():
-    """A Fab chain carries V+C; ANARCI numbers only V, so the rest must go."""
+    """A Fab chain carries V+C; ANARCI numbers only variable region."""
     atoms = prep.read_any(CRYSTAL)
     heavy = prep.renumber_variable_domain(atoms, "B", "H", "VH")
 
@@ -76,7 +76,7 @@ def test_wrong_crucial_raise():
         prep.check_crucial(numbering, "broken")
 
 
-# --- CDRs -------------------------------------------------------------------
+# CDRs tests
 
 def test_cdr_lengths_are_occupancy_not_window_width():
     """
@@ -95,10 +95,10 @@ def test_cdr_lengths_are_occupancy_not_window_width():
     assert "absent_positions" not in cdrs["CDR1"]
 
 
-# --- missing density --------------------------------------------------------
+# missing density tests
 
 def test_an_intact_structure_has_no_chain_breaks():
-    report = ingest_complex(CRYSTAL, Path("/tmp/abdev_ingest_intact"))
+    report = input_complex(CRYSTAL, Path("/tmp/abdev_ingest_intact"))
     assert report["chain_breaks"] == []
 
 
@@ -110,7 +110,7 @@ def test_a_deleted_residue_is_found_as_a_break(tmp_path):
     """
     import biotite.structure.io.pdb as pdb
 
-    report = ingest_complex(COFOLDED, tmp_path / "ref", source="predicted", fix=False)
+    report = input_complex(COFOLDED, tmp_path / "ref", source="predicted", fix=False)
     atoms = prep.read_any(report["complex_pdb"])
 
     # Remove a residue from the middle of CDR-H2.
@@ -125,14 +125,14 @@ def test_a_deleted_residue_is_found_as_a_break(tmp_path):
     assert any("CDR2" in b["in_cdr"] for b in breaks)
 
 
-# --- confidence -------------------------------------------------------------
+# confidence tests
 
 def test_b_factors_survive_the_repair():
     """
     PDBFixer writes through OpenMM, which zeroes the temperature-factor
     column, so a repair would otherwise silently discard pLDDT or B-factors.
     """
-    report = ingest_complex(CRYSTAL, Path("/tmp/abdev_ingest_bf"))
+    report = input_complex(CRYSTAL, Path("/tmp/abdev_ingest_bf"))
     assert report["fix"]["fixed"] is True
     assert report["fix"]["b_factors_restored"] > 0
     assert report["confidence"]["mean_b_factor_fv"] > 0
@@ -140,8 +140,8 @@ def test_b_factors_survive_the_repair():
 
 def test_the_confidence_column_is_labelled_by_provenance(tmp_path):
     """pLDDT and a crystallographic B-factor point in opposite directions."""
-    crystal = ingest_complex(CRYSTAL, tmp_path / "x", source="crystal")
-    cofolded = ingest_complex(
+    crystal = input_complex(CRYSTAL, tmp_path / "x", source="crystal")
+    cofolded = input_complex(
         COFOLDED, tmp_path / "y", source="predicted", fix=False
     )
 
@@ -150,14 +150,14 @@ def test_the_confidence_column_is_labelled_by_provenance(tmp_path):
     assert "mean_plddt_paratope" in cofolded["confidence"]
 
 
-# --- interface --------------------------------------------------------------
+# interface tests
 
 def test_the_paratope_is_mostly_cdr_for_a_real_complex():
     """
     A cofolded model docked onto the wrong face of the Fv would still produce
     an interface; a framework-dominated paratope is that signature.
     """
-    report = ingest_complex(CRYSTAL, Path("/tmp/abdev_ingest_iface"))
+    report = input_complex(CRYSTAL, Path("/tmp/abdev_ingest_iface"))
     interface = report["interface"]
 
     assert interface["paratope_residues"] > 5
@@ -169,7 +169,7 @@ def test_the_paratope_is_mostly_cdr_for_a_real_complex():
 
 @pytest.fixture(scope="module")
 def ingested(tmp_path_factory):
-    return ingest_complex(CRYSTAL, tmp_path_factory.mktemp("ingested"))
+    return input_complex(CRYSTAL, tmp_path_factory.mktemp("ingested"))
 
 
 def test_output_uses_the_normalised_chain_identifiers(ingested):
@@ -206,7 +206,7 @@ def test_the_defaults_in_runconfig_match_what_ingestion_writes(ingested):
     assert config.antigen_chains in set(np.unique(atoms.chain_id))
 
 
-def test_the_ingested_complex_satisfies_the_grafting_contract(ingested, tmp_path):
+def test_the_inputted_complex_satisfies_the_grafting_contract(ingested, tmp_path):
     """End-to-end: the normalised complex is consumable with no chain flags."""
     from pipeline.grafting import graft_fv_onto_complex
 
