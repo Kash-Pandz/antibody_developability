@@ -3,7 +3,7 @@
 import pytest
 
 from pipeline.imgt import chain_class
-from sequence_liability import classify_region, scan_domain, scan_domains
+from sequence_liabilities import classify_region, scan_domain, scan_domains
 
 
 def make_domain(seq: str, chain: str = "H", start: int = 1, domain_id: str = "t"):
