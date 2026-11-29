@@ -31,7 +31,7 @@ DESIGN_HEADER = (
 )
 
 
-# --- description parsing ----------------------------------------------------
+# description parsing tests
 
 def test_confidence_and_id_are_parsed_from_a_design_header():
     confidence, design_id = _parse_description(DESIGN_HEADER)
@@ -62,7 +62,7 @@ def test_a_header_without_a_confidence_does_not_raise():
     assert design_id == 1
 
 
-# --- FASTA reading ----------------------------------------------------------
+# FASTA reading tests
 
 def test_fasta_records_are_read_in_order(tmp_path):
     path = tmp_path / "x.fa"
@@ -80,7 +80,7 @@ def test_wrapped_sequence_lines_are_joined(tmp_path):
     assert _read_fasta(path)[0][1] == "QVQLVQSGAEVK"
 
 
-# --- region resolution ------------------------------------------------------
+# region resolution tests
 
 @pytest.mark.skipif(
     not FULL_FV.exists(), reason=f"needs {FULL_FV.name} in example/"
@@ -130,7 +130,7 @@ class TestRedesignedPositions:
             redesigned_positions(FULL_FV, ["CDR3"], heavy_chain="A", light_chain="B")
 
 
-# --- guards -----------------------------------------------------------------
+# guards test
 
 def test_requesting_no_sequences_returns_nothing_without_resolving_anything(
     monkeypatch,
@@ -187,7 +187,7 @@ def test_the_chain_separator_is_colon_not_slash():
     assert gc.CHAIN_SEPARATOR == ":"
 
 
-# --- integration ------------------------------------------------------------
+# integration tests
 #
 # These run AbMPNN for real. They need both halves present -- the weights and a
 # ProteinMPNN-compatible checkout -- so they skip rather than fail where either
