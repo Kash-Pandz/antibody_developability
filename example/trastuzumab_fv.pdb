@@ -1,4 +1,4 @@
-REMARK  ANTIBODY STRUCTURE MODELLED USING ABODYBUILDER2                         
+REMARK  ANTIBODY STRUCTURE MODELLED USING ABODYBUILDER2                          
 REMARK  STRUCTURE REFINED USING OPENMM 8.4, 2026-11-27                          
 ATOM      1  N   GLU H   1     -17.401   2.021 -11.372  1.00  0.21           N  
 ATOM      2  H   GLU H   1     -16.875   2.387 -12.156  1.00  0.21           H  
