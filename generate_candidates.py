@@ -283,6 +283,10 @@ def run_abmpnn(
         (sequence, *_parse_description(description))
         for description, sequence in _read_fasta(fasta_path)
     ]
+    parent_sequence = next(
+        (sequence for sequence, _, design_id in parsed if design_id is None),
+        None,
+    )
     designs = [
         (sequence, confidence)
         for sequence, confidence, design_id in parsed
