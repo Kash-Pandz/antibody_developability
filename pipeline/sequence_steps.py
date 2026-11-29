@@ -1,4 +1,4 @@
-from sequence_liability import scan_domains
+from sequence_liabilities import scan_domains
 from sequence_properties import PHYSIOLOGICAL_PH, fv_properties
 from pipeline.utils.anarci_utils import number_fv
 from pipeline.utils.data_classes import CandidateData, RunConfig
