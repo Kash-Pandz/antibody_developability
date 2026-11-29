@@ -1,9 +1,30 @@
 # antibody_developtability
 
-Takes lead antibody and its antigen complex, generates CDR variants by inverse folding, and scores each one for binding, stability and developtability.
+## Purpose 
+An antibody developtability pipeline serving to de-risk candidates in silico before committing to expensive experimental testing. This iteration is for lead optimisation but can be adapted for early-stage development.
+
+## Background
+
+| Liability Motif / Feature | Primary Risk to the Antibody | Why Address in Lead Optimisation? |
+| :--- | :--- | :--- |
+| **Deamidation** (e.g., NG, NS, NT) & **Isomerisation** (e.g., DG, DS) | Chemical alteration of Asn or Asp residues, shifting local charge and conformation. | If located in a CDR, it causes heterogeneous batches, loss of binding affinity, and reduced shelf-life. |
+| **Oxidation** (exposed Met, Trp) | Side-chain oxidation triggered by light, trace metals, or storage buffers. | Can reduce biological activity, destabilise structure, and increase immunogenicity risk. |
+| **Unpaired Cysteines** | Formation of scrambled disulfide bonds or covalent dimers. | Leads to misfolding, ER retention (low expression titers), and severe aggregation. |
+| **N-linked Glycosylation** (N-X-S/T, where X ≠ P) | Bulky, heterogeneous sugar chains attached inside the variable domain. | Sterically blocks antigen binding if near a CDR, and complicates regulatory consistency. |
+| **Cleavage / Fragmentation** (e.g., DP) | Peptide bond hydrolysis under acidic purification or storage conditions. | Causes physical clipping of the antibody, reducing yield and purity. |
+
+Therapeutic Antibody Profiler (TAP) are a set of surface (antibody FV region) properties benchmarked against hundreds of clinical-stage therapeutics. The five structural metrics are:
+
+- Total CDR Length - flags overly long loops that may cause structural instability and polyspecificity.
+- Patches of Surface Hydrophobicity (PSH)- identifies sticky hydrophobic regions acorss the CDR vicinity that drive aggregation and poor solubility.
+- Patches of Positive Charge (PPC) & Negative Charge (PNC) - flags extreme charge clusters linked to high viscosity, poor expression, or rapid in vivo clearance.
+- Structural Fv Charge Symmetry Parameter (SFvCSP) - measures charge balance between the heavy and light chains; extreme asymmetry increases self-association and viscosity. 
+
 
 
 ## What it does
+
+Takes lead antibody and its antigen complex, generates CDR variants by inverse folding, and scores each one for binding, stability and developtability.
 
 | Stage | Tool | Output |
 |---|---|---|
