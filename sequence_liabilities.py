@@ -21,9 +21,7 @@ MOTIFS = [
     ("isomerisation", "DH",    re.compile(r"(?=DH)"), "moderate"),
     # Acid-catalysed backbone cleavage.
     ("fragmentation", "DP",    re.compile(r"(?=DP)"), "high"),
-    # Oxidation. Trp was previously missing entirely, and is often the more
-    # consequential site of the two: oxidation to kynurenine is irreversible
-    # and a CDR Trp is frequently a contact residue.
+    # Oxidation. 
     ("oxidation",     "M",     re.compile(r"(?=M)"),  "moderate"),
     ("oxidation",     "W",     re.compile(r"(?=W)"),  "moderate"),
     ("glycosylation", "NxS/T", re.compile(r"(?=N[^P][ST])"), "high"),
