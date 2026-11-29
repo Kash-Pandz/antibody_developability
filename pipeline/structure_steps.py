@@ -5,7 +5,7 @@ import pandas as pd
 
 from abb2_pred import predict_fv
 from sap import calculate_sap
-from structure_liability import evaluate_tap_with_flags
+from structure_liabilities import evaluate_tap_with_flags
 from pipeline.utils.data_classes import CandidateData, RunConfig
 
 
