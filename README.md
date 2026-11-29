@@ -23,7 +23,8 @@ An antibody developtability pipeline serving to de-risk candidates in silico bef
 - Patches of Positive Charge (PPC) & Negative Charge (PNC) - flags extreme charge clusters linked to high viscosity, poor expression, or rapid in vivo clearance.
 - Structural Fv Charge Symmetry Parameter (SFvCSP) - measures charge balance between the heavy and light chains; extreme asymmetry increases self-association and viscosity.
 
-### Spatial Aggregation Propensity - identifies aggregation prone regions on antibody surface 
+### Spatial Aggregation Propensity 
+- identifies aggregation prone regions on antibody surface 
 
 
 
