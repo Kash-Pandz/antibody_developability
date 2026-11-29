@@ -25,7 +25,7 @@ def properties():
     return sp.fv_properties(HEAVY, LIGHT)
 
 
-# --- shape ------------------------------------------------------------------
+# shape tests
 
 def test_both_chains_and_the_fv_are_reported(properties):
     for prefix in ("vh", "vl", "fv"):
@@ -51,7 +51,7 @@ def test_ph_labels_are_column_safe():
     assert "." not in sp._ph_label(5.5)
 
 
-# --- charge behaviour -------------------------------------------------------
+# charge behaviour tests
 
 def test_charge_falls_as_ph_rises(properties):
     """
@@ -91,7 +91,7 @@ def test_charge_asymmetry_is_the_difference_between_the_chains(properties):
     )
 
 
-# --- the charge-patch premise -----------------------------------------------
+# charge-patch hypothesis tests
 
 def test_the_charge_premise_is_reported_and_holds_for_bococizumab(properties):
     """
@@ -116,7 +116,7 @@ def test_formulation_ph_must_be_among_the_requested_values():
         sp.fv_properties(HEAVY, LIGHT, ph_values=(7.4,), formulation_ph=6.0)
 
 
-# --- validation -------------------------------------------------------------
+# validation tests
 
 def test_a_non_canonical_residue_is_named_in_the_error():
     with pytest.raises(ValueError, match=r"\['X'\]"):
