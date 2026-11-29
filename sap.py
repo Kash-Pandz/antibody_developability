@@ -15,19 +15,18 @@ _AA3_TO_1 = {"ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C", "GLN": 
              "TYR": "Y", "VAL": "V"
 }
 
-# Chennamsetty et al. (2009) normalise so glycine is zero, which sets the sign
-# convention SAP depends on.
+# Chennamsetty et al. (2009) normalise - glycine is zero.
 _GLYCINE_BM = BLACK_MOULD["G"]
 BLACK_MOULD_CENTRED_ = {
     aa3: round(BLACK_MOULD[aa1] - _GLYCINE_BM, 4) for aa3, aa1 in _AA3_TO_1.items()
 }
 
-# Backbone atoms, excluded from the SASA that enters SAP. OXT is included
+# Backbone atoms, excluded from the SASA that is used by SAP. OXT is included
 # because a C-terminal structure carries it and it is not a side-chain atom.
 BACKBONE_ATOMS = frozenset({"N", "CA", "C", "O", "OXT"})
 
 # Side-chain SASA of the middle residue of a fully extended Ala-X-Ala
-# tripeptide: SAP's normalising denominator.
+# tripeptide: for SAP normalising.
 SIDECHAIN_REF_SASA = {
     "ALA": 67.0, "ARG": 196.0, "ASN": 113.0, "ASP": 106.0, "CYS": 104.0,
     "GLN": 144.0, "GLU": 138.0, "GLY": 1.0, "HIS": 151.0, "ILE": 140.0,
