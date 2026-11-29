@@ -70,23 +70,17 @@ pip install "tmol[cu13]"          # or tmol[cu12]
 
 The pipeline runs without it and stops after the developability metrics.
 
-AbMPNN needs its weights and a ProteinMPNN-compatible checkout, because it
-published weights but no inference code:
+AbMPNN needs its weights and a ProteinMPNN-compatible inference script. The weights are committed at `models/abmpnn.pt`. The inference can be obtained by:
+
 
 ```bash
-mkdir -p models
-curl -L -o models/abmpnn.pt \
-  "https://zenodo.org/records/8164693/files/abmpnn.pt?download=1"
-sha256sum models/abmpnn.pt
-# fd41b40ee0f51974d73e1acb754cd8acaa36b3327543d5d28bcf4aa4e07b4a1b
-
 git clone https://github.com/dauparas/LigandMPNN
 export LIGANDMPNN_DIR=/path/to/LigandMPNN
 ```
 
 ## Run
 
-Input the starting complex once per target - a cofolded model (AF3 or similar) or a experimental structure:
+Input the starting complex once per target - a cofolded model (AF3 or similar) or an experimental structure:
 
 ```bash
 python -m pipeline.complex_io --input model.cif --out-dir example/
