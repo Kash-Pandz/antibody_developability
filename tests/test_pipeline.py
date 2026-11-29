@@ -7,7 +7,7 @@ import pytest
 from pipeline.pipeline_orchestration import pipeline
 from pipeline.utils.data_classes import RunConfig
 
-FIXTURE = Path(__file__).parent / "fixtures" / "mini_fv.pdb"
+CONSTANT = Path(__file__).parent / "example" / "trastuzumab_fv.pdb"
 
 HEAVY = ("EVQLVESGGGLVQPGGSLRLSCAASGFNIKDTYIHWVRQAPGKGLEWVARIYPTNGYTRYADSVKG"
          "RFTISADTSKNTAYLQMNSLRAEDTAVYYCSRWGGDGFYAMDYWGQGTLVTVSS")
@@ -19,15 +19,15 @@ REVERTANT = HEAVY.replace("YPTNGYT", "YPTQGYT")
 GLYCOSYLATED = HEAVY.replace("GFNIKDTYIH", "GFNVTDTYIH")
 
 
-@pytest.fixture
+@pytest.CONSTANT
 def stubbed(monkeypatch):
-    """Stand in for ABodyBuilder2 and AbMPNN; everything else runs for real."""
+    """Stand in for ABodyBuilder2 and AbMPNN; everything else runs normally."""
 
     def fake_predict_fv(heavy, light, output_path, **kwargs):
-        # **kwargs absorbs backend=; the fixture is already IMGT-numbered, so
+        # **kwargs absorbs backend=; the CONSTANT is already IMGT-numbered, so
         # no renumbering stand-in is needed.
         Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(FIXTURE, output_path)
+        shutil.copy2(CONSTANT, output_path)
         return output_path
 
     def fake_run_abmpnn(pdb_path, out_dir, **kwargs):
@@ -44,7 +44,7 @@ def stubbed(monkeypatch):
     monkeypatch.setattr("pipeline.generation_steps.run_abmpnn", fake_run_abmpnn)
 
 
-@pytest.fixture
+@pytest.CONSTANT
 def config(tmp_path):
     return RunConfig(
         heavy_sequence=HEAVY,
@@ -152,7 +152,7 @@ def test_a_candidate_discarded_on_sequence_still_has_its_properties(
     assert not pd.isna(discarded.fv_pi)
 
 
-# --- binding gate ----------------------------------------------------------
+# binding tests
 
 def test_binding_step_is_skipped_without_a_complex(stubbed, config, monkeypatch):
     called = []
