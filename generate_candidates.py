@@ -13,41 +13,33 @@ from pathlib import Path
 
 import biotite.structure as struc
 import biotite.structure.io.pdb as pdb
+from Bio import SeqIO
 from loguru import logger
 
 from pipeline.imgt import IMGT_CDR
 
-#: Zenodo record holding the published AbMPNN weights, CC-BY-4.0. Recorded so
-#: the file can be re-fetched and verified rather than trusted:
-#:   curl -L -o models/abmpnn.pt \
-#:     "https://zenodo.org/records/8164693/files/abmpnn.pt?download=1"
-ABMPNN_DOI = "10.5281/zenodo.8164693"
-ABMPNN_SHA256 = "fd41b40ee0f51974d73e1acb754cd8acaa36b3327543d5d28bcf4aa4e07b4a1b"
 
-#: Default weights location, relative to the project root. Overridden by the
-#: ``ABMPNN_WEIGHTS`` environment variable or the ``model_path`` argument.
+#: Default weights location
 DEFAULT_WEIGHTS = Path(__file__).parent / "models" / "abmpnn.pt"
 
-#: Environment variables naming the weights and the ProteinMPNN-compatible
-#: inference code, so neither is pinned to one machine's layout.
+# Environment variables naming the weights and the ProteinMPNN-compatible inference code
 WEIGHTS_ENV_VAR = "ABMPNN_WEIGHTS"
 CODE_ENV_VAR = "LIGANDMPNN_DIR"
 
-#: Heavy and light arrive as one record joined by this. Pinned on the command
-#: line rather than relied on as a default.
+# Heavy and light chain separation
 CHAIN_SEPARATOR = ":"
 
-#: LigandMPNN's per-sequence confidence, from the FASTA description. Higher is
-#: better, which is the opposite of AntiFold's score.
+# LigandMPNN's per-sequence confidence, from the FASTA file description.
 _CONFIDENCE = re.compile(r"\boverall_confidence=(-?[\d.]+)")
 
-#: Present only on sampled records. The first record in the file is the input
-#: sequence and carries no ``id=``, so this is how the input is told apart
-#: from the designs rather than by assuming it comes first.
+# Present only on sampled records. The first record in the file is the input
+# sequence and carries no ``id=``, hence acts as differentiator between 
+# sampled and input.
 _DESIGN_ID = re.compile(r"\bid=(\d+)")
 
 
-def _resolve_weights(model_path: str | Path | None) -> Path:
+
+def _get_weights(model_path: str | Path | None) -> Path:
     """
     Locate the AbMPNN checkpoint.
 
@@ -59,22 +51,20 @@ def _resolve_weights(model_path: str | Path | None) -> Path:
         path to the checkpoint
 
     Raises:
-        FileNotFoundError: with the Zenodo DOI, since the weights are a
-            separate download and this is the most likely first-run failure
+        FileNotFoundError: See README, since weights are a separate download.
     """
     candidate = Path(
         model_path or os.environ.get(WEIGHTS_ENV_VAR) or DEFAULT_WEIGHTS
     )
     if not candidate.is_file():
         raise FileNotFoundError(
-            f"AbMPNN weights not found at {candidate}. Download them from "
-            f"Zenodo ({ABMPNN_DOI}, CC-BY-4.0) to that path, or set "
-            f"${WEIGHTS_ENV_VAR}. Expected sha256 {ABMPNN_SHA256}."
+            f"AbMPNN weights not found at {candidate}. See Setup in the "
+            f"README for the download, or set ${WEIGHTS_ENV_VAR}."
         )
     return candidate
 
 
-def _resolve_code_dir(code_dir: str | Path | None) -> Path:
+def _get_code_dir(code_dir: str | Path | None) -> Path:
     """
     Locate a ProteinMPNN-compatible ``run.py``.
 
@@ -95,10 +85,9 @@ def _resolve_code_dir(code_dir: str | Path | None) -> Path:
     )
     if not (candidate / "run.py").is_file():
         raise FileNotFoundError(
-            f"No run.py in {candidate}. AbMPNN ships weights but no inference "
-            f"code, so it needs a ProteinMPNN-compatible checkout "
-            f"(https://github.com/dauparas/LigandMPNN). Clone it and set "
-            f"${CODE_ENV_VAR}."
+            f"No run.py in {candidate}.  Clone LigandMPNN "
+            f"(https://github.com/dauparas/LigandMPNN) and set "
+            f"${CODE_ENV_VAR}; see Setup in the README."
         )
     return candidate
 
@@ -110,7 +99,7 @@ def redesigned_positions(
     light_chain: str = "L",
 ) -> list[str]:
     """
-    Resolve region names to the ``chain + IMGT number`` strings run.py expects.
+    Get region names to the ``chain + IMGT number`` strings run.py expects.
 
     Args:
         pdb_path: IMGT-numbered structure
@@ -122,12 +111,11 @@ def redesigned_positions(
         position strings, in structure order
 
     Raises:
-        ValueError: on an unrecognised region name, rather than silently
-            redesigning nothing
+        ValueError: unrecognised region name.
     """
     regions = list(regions) if regions else list(IMGT_CDR)
 
-    wanted: list[tuple[str, tuple[int, int]]] = []
+    required: list[tuple[str, tuple[int, int]]] = []
     for region in regions:
         suffix = region.upper().removeprefix("CDR")
         number = suffix.lstrip("HL")
@@ -146,7 +134,7 @@ def redesigned_positions(
             if scope == "L"
             else [heavy_chain, light_chain]
         )
-        wanted.extend((chain, IMGT_CDR[key]) for chain in chains)
+        required.extend((chain, IMGT_CDR[key]) for chain in chains)
 
     structure = pdb.get_structure(pdb.PDBFile.read(str(pdb_path)), model=1)
     starts = struc.get_residue_starts(structure)
@@ -157,7 +145,7 @@ def redesigned_positions(
         number = int(structure.res_id[start])
         if any(
             chain_id == chain and low <= number <= high
-            for chain, (low, high) in wanted
+            for chain, (low, high) in required
         ):
             positions.append(f"{chain_id}{number}")
 
@@ -191,7 +179,7 @@ def _parse_description(description: str) -> tuple[float | None, int | None]:
 
 def _read_fasta(path: Path) -> list[tuple[str, str]]:
     """
-    Read a FASTA into (description, sequence) pairs, without Biopython.
+    Read a FASTA into (description, sequence) pairs.
 
     Args:
         path: FASTA file
@@ -199,21 +187,10 @@ def _read_fasta(path: Path) -> list[tuple[str, str]]:
     Returns:
         pairs in file order
     """
-    records: list[tuple[str, str]] = []
-    description: str | None = None
-    chunks: list[str] = []
-
-    for line in path.read_text().splitlines():
-        if line.startswith(">"):
-            if description is not None:
-                records.append((description, "".join(chunks)))
-            description, chunks = line[1:].strip(), []
-        elif line.strip():
-            chunks.append(line.strip())
-
-    if description is not None:
-        records.append((description, "".join(chunks)))
-    return records
+    return [
+        (record.description, str(record.seq))
+        for record in SeqIO.parse(path, "fasta")
+    ]
 
 
 def run_abmpnn(
@@ -243,11 +220,11 @@ def run_abmpnn(
         light_chain: light chain identifier in the structure
         batch_size: sequences per batch; defaults to all of them in one batch.
             Lower it if the GPU runs out of memory.
-        model_path: AbMPNN checkpoint; see :func:`_resolve_weights`
-        code_dir: ProteinMPNN-compatible checkout; see :func:`_resolve_code_dir`
+        model_path: AbMPNN checkpoint; see :func:`_get_weights`
+        code_dir: ProteinMPNN-compatible checkout; see :func:`_get_code_dir`
 
     Returns:
-        one dict per sampled sequence, with heavy_sequence, light_sequence,
+        one dictionary per sampled sequence, with heavy_sequence, light_sequence,
         score (confidence, higher is better) and mutations (an exact count
         against the input, as a string)
 
@@ -256,19 +233,16 @@ def run_abmpnn(
             single unpaired chain
     """
     if num_seqs < 1:
-        logger.warning("num_seqs < 1, so no candidates were requested.")
+        logger.warning("num_seqs < 1, no candidates were requested.")
         return []
 
     pdb_path = Path(pdb_path)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    weights = _resolve_weights(model_path)
-    code = _resolve_code_dir(code_dir)
+    weights = _get_weights(model_path)
+    code = _get_code_dir(code_dir)
 
-    absolute_pdb = pdb_path.resolve()
-    absolute_out = out_dir.resolve()
-    absolute_weights = weights.resolve()
     positions = redesigned_positions(pdb_path, regions, heavy_chain, light_chain)
 
     per_batch = batch_size or num_seqs
@@ -278,9 +252,9 @@ def run_abmpnn(
         sys.executable,
         str(code / "run.py"),
         "--model_type", "protein_mpnn",
-        "--checkpoint_protein_mpnn", str(absolute_weights),
-        "--pdb_path", str(absolute_pdb),
-        "--out_folder", str(absolute_out),
+        "--checkpoint_protein_mpnn", str(weights.resolve()),
+        "--pdb_path", str(pdb_path.resolve()),
+        "--out_folder", str(out_dir.resolve()),
         "--redesigned_residues", " ".join(positions),
         "--temperature", str(float(sampling_temp)),
         "--seed", str(int(seed)),
@@ -305,21 +279,20 @@ def run_abmpnn(
             f"{fasta_path}.\n{completed.stdout.strip()[-2000:]}"
         )
 
-    records = _read_fasta(fasta_path)
-
-    parent_sequence: str | None = None
-    designs: list[tuple[str, float | None]] = []
-    for description, sequence in records:
-        confidence, design_id = _parse_description(description)
-        if design_id is None:
-            parent_sequence = sequence
-        else:
-            designs.append((sequence, confidence))
+    parsed = [
+        (sequence, *_parse_description(description))
+        for description, sequence in _read_fasta(fasta_path)
+    ]
+    designs = [
+        (sequence, confidence)
+        for sequence, confidence, design_id in parsed
+        if design_id is not None
+    ]
 
     if parent_sequence is None:
         raise RuntimeError(
-            f"AbMPNN's FASTA for {pdb_path.name} has no input record, so the "
-            f"mutation count has nothing to compare against."
+            f"AbMPNN FASTA file for {pdb_path.name} has no input record "
+            f"mutation count has nothing to compare against"
         )
 
     candidates = []
@@ -327,14 +300,13 @@ def run_abmpnn(
         if CHAIN_SEPARATOR not in sequence:
             raise RuntimeError(
                 f"AbMPNN returned a single chain for {pdb_path.name}; this "
-                f"pipeline scores paired Fvs, not nanobodies."
+                f"pipeline scores paired Fvs."
             )
 
         heavy_sequence, light_sequence = sequence.split(CHAIN_SEPARATOR)
         mutations = sum(
-            1
+            designed != original
             for designed, original in zip(sequence, parent_sequence)
-            if designed != original
         )
         candidates.append(
             {
