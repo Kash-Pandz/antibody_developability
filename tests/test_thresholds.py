@@ -1,6 +1,6 @@
 import pytest
 
-from structure_liability import AMBER_REGIONS, GREEN_REGIONS, assign_flag
+from structure_liabilities import AMBER_REGIONS, GREEN_REGIONS, assign_flag
 
 
 @pytest.mark.parametrize(
