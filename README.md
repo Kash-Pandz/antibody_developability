@@ -70,7 +70,7 @@ pip install "tmol[cu13]"          # or tmol[cu12]
 
 The pipeline runs without it and stops after the developability metrics.
 
-AbMPNN needs its weights and a ProteinMPNN-compatible inference script. The weights are committed at `models/abmpnn.pt`. The inference can be obtained by:
+AbMPNN needs its weights and a ProteinMPNN-compatible inference script. The weights are committed at `models/abmpnn.pt`. The inference can be obtained from the LigandMPNN repo:
 
 
 ```bash
