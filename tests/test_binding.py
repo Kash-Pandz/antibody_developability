@@ -21,7 +21,7 @@ gpu_only = pytest.mark.skipif(
 )
 
 
-# --- mutation mapping ------------------------------------------------------
+# mutation mapping tests
 
 def test_no_difference_gives_no_mutations():
     assert find_mutations("ACDE", "ACDE", [10, 11, 12, 13]) == {}
@@ -41,7 +41,7 @@ def test_length_mismatch_is_rejected():
         find_mutations("ACDE", "ACD", [10, 11, 12, 13])
 
 
-# --- filter ----------------------------------------------------------------
+# filter tests
 
 def _candidate(ddg, parent=False):
     return CandidateData(
@@ -88,7 +88,7 @@ def test_filter_keeps_candidates_without_a_score():
     assert binding_filter(_candidate(None), _config(max_binding_loss=2.0)) is False
 
 
-# --- against the real complex ----------------------------------------------
+# against the real complex tests
 
 @gpu_only
 def test_variable_domains_map_onto_the_complex():
@@ -136,7 +136,7 @@ def test_paratope_knockout_costs_binding():
     assert result.binding_ddg > 2.0
 
 
-# --- dG_separated, stability and the VH-VL interface -----------------------
+# dG_separated, stability and the VH-VL interface tests
 
 @gpu_only
 def test_translating_the_antigen_reproduces_the_interaction_energy():
@@ -211,9 +211,9 @@ def test_paratope_knockout_costs_dg_separated_too():
     assert result.dg_separated_ddg > 1.0
 
 
-# --- binding budget vs the scoring path's noise floor ----------------------
+# binding budget vs the scoring path's noise baseline tests
 
-def test_a_tight_budget_is_raised_to_the_grafted_noise_floor():
+def test_a_tight_budget_is_raised_to_the_grafted_noise_baseline():
     """
     Threaded and grafted scores are not on the same scale: sd ~0.5 REU against
     ~2.8 with a range of 6.46. A budget of 2.0 REU applied to a grafted score
@@ -238,7 +238,7 @@ def test_a_tight_budget_is_raised_to_the_grafted_noise_floor():
     assert MINIMUM_RESOLVABLE_DDG["grafted"] > MINIMUM_RESOLVABLE_DDG["threaded"]
 
 
-def test_a_grafted_candidate_past_its_noise_floor_is_still_discarded():
+def test_a_grafted_candidate_past_its_noise_baseline_is_still_discarded():
     """Raising the budget must not disable the gate."""
     from pipeline.filter_steps import binding_filter
 
@@ -251,7 +251,7 @@ def test_a_grafted_candidate_past_its_noise_floor_is_still_discarded():
 
 
 def test_a_generous_budget_is_not_lowered():
-    """The floor is a minimum, never a cap."""
+    """The baseline is a minimum, never a cap."""
     from pipeline.filter_steps import binding_filter
 
     config = _config(complex_structure=COMPLEX, max_binding_loss=20.0)
