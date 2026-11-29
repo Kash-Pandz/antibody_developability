@@ -6,7 +6,7 @@ import pytest
 import sap
 import structure_liability as sl
 
-FIXTURE = Path(__file__).parent / "fixtures" / "mini_fv.pdb"
+CONSTANT = Path(__file__).parent / "example" / "trastuzumab_fv.pdb"
 
 EXPECTED_TAP = {
     "total_cdr_length": 25.0,
@@ -28,13 +28,13 @@ EXPECTED_SAP = {"n_residues": 83, "sum": 1.657902, "max": 0.467276}
 TOLERANCE = 1e-4
 
 
-@pytest.fixture(scope="module")
+@pytest.CONSTANT(scope="module")
 def tap():
-    return sl.evaluate_tap_with_flags(str(FIXTURE))
+    return sl.evaluate_tap_with_flags(str(CONSTANT))
 
 
-def test_fixture_exists():
-    assert FIXTURE.exists(), f"missing test fixture {FIXTURE}"
+def test_CONSTANT_exists():
+    assert CONSTANT.exists(), f"missing test CONSTANT {CONSTANT}"
 
 
 @pytest.mark.parametrize("metric", sorted(EXPECTED_TAP))
@@ -68,20 +68,20 @@ def test_overall_flag_is_the_worst_of_the_metrics(tap):
 
 
 def test_sap_is_stable():
-    chains, res_ids, ins, names, sap_values = sap.calculate_sap(str(FIXTURE))
+    chains, res_ids, ins, names, sap_values = sap.calculate_sap(str(CONSTANT))
     assert len(sap_values) == EXPECTED_SAP["n_residues"]
     assert float(np.sum(sap_values)) == pytest.approx(EXPECTED_SAP["sum"], rel=TOLERANCE)
     assert float(np.max(sap_values)) == pytest.approx(EXPECTED_SAP["max"], rel=TOLERANCE)
 
 
 def test_sap_returns_aligned_arrays():
-    chains, res_ids, ins, names, sap_values = sap.calculate_sap(str(FIXTURE))
+    chains, res_ids, ins, names, sap_values = sap.calculate_sap(str(CONSTANT))
     assert len(chains) == len(res_ids) == len(ins) == len(names) == len(sap_values)
     assert set(np.unique(chains)) == {"H", "L"}
 
 
 def test_sap_ranks_hydrophobic_residues_highest():
-    chains, res_ids, ins, names, sap_values = sap.calculate_sap(str(FIXTURE))
+    chains, res_ids, ins, names, sap_values = sap.calculate_sap(str(CONSTANT))
     top = [str(names[i]) for i in np.argsort(sap_values)[::-1][:10]]
     hydrophobic = {"PHE", "LEU", "ILE", "VAL", "TRP", "TYR", "MET", "ALA", "PRO"}
     n_hydrophobic = sum(1 for name in top if name in hydrophobic)
@@ -93,7 +93,7 @@ def test_patch_scores_use_all_heavy_atoms():
     # (218.1 -> 51.7 on a full trastuzumab Fv) and flips the flag.
     import copy
 
-    residues, _ = sl.load_imgt_abodybuilder_residues(str(FIXTURE))
+    residues, _ = sl.load_imgt_abodybuilder_residues(str(CONSTANT))
     vicinity = [r for r in residues if r.is_vicinity_surface]
 
     # Every residue must carry its backbone atoms in heavy_coords.
@@ -118,7 +118,7 @@ def test_patch_scores_use_all_heavy_atoms():
 
 def test_unknown_chain_ids_raise_rather_than_scoring_zero():
     with pytest.raises(ValueError, match="No residues found"):
-        sl.evaluate_tap_with_flags(str(FIXTURE), chain_ids=("X", "Y"))
+        sl.evaluate_tap_with_flags(str(CONSTANT), chain_ids=("X", "Y"))
 
 
 def test_sap_reference_is_structure_independent():
@@ -133,7 +133,7 @@ def test_sap_reference_is_structure_independent():
     import biotite.structure as struc
     import biotite.structure.io.pdb as pdb
 
-    atoms = pdb.PDBFile.read(str(FIXTURE)).get_structure(model=1)
+    atoms = pdb.PDBFile.read(str(CONSTANT)).get_structure(model=1)
     heavy, light = atoms[atoms.chain_id == "H"], atoms[atoms.chain_id == "L"]
 
     starts = struc.get_residue_starts(heavy)
@@ -146,10 +146,10 @@ def test_sap_reference_is_structure_independent():
         if separation > 15.0:
             far_from_light.append(int(heavy.res_id[start]))
 
-    assert far_from_light, "fixture has no residues isolated from chain L"
+    assert far_from_light, "CONSTANT has no residues isolated from chain L"
 
-    both_chains = sap.calculate_sap(str(FIXTURE))
-    heavy_only = sap.calculate_sap(str(FIXTURE), chain_id="H")
+    both_chains = sap.calculate_sap(str(CONSTANT))
+    heavy_only = sap.calculate_sap(str(CONSTANT), chain_id="H")
 
     whole = {
         int(res_id): float(value)
@@ -162,7 +162,7 @@ def test_sap_reference_is_structure_independent():
 
 
 
-# --- TAP fidelity against the published definitions ------------------------
+# TAP confidence against the published definitions tests
 
 def test_hydrophobicity_scale_is_normalised_between_one_and_two():
     """Raybould 2019: "the normalized hydrophobicity score (between 1 and 2)".
@@ -199,17 +199,17 @@ def test_histidine_carries_a_partial_positive_charge():
 def test_salt_bridge_residues_take_glycine_hydrophobicity():
     assert sl.SALT_BRIDGE_PSH_WEIGHT == pytest.approx(sl.KD_TAP_WEIGHTS["GLY"])
 
-    residues, _ = sl.load_imgt_abodybuilder_residues(str(FIXTURE))
+    residues, _ = sl.load_imgt_abodybuilder_residues(str(CONSTANT))
     bridged = next((r for r in residues if r.in_salt_bridge), None)
     if bridged is None:
-        pytest.skip("fixture contains no salt bridge")
+        pytest.skip("CONSTANT contains no salt bridge")
     assert sl._psh_weight(bridged) == pytest.approx(sl.SALT_BRIDGE_PSH_WEIGHT)
     assert bridged.charge == 0.0
 
 
 def test_vicinity_is_seeded_from_cdrs_plus_anchors():
     """The vicinity seed is the IMGT CDRs widened by +/-2, not the CDRs alone."""
-    residues, _ = sl.load_imgt_abodybuilder_residues(str(FIXTURE))
+    residues, _ = sl.load_imgt_abodybuilder_residues(str(CONSTANT))
 
     anchors = [r for r in residues if r.is_cdr_or_anchor and not r.is_cdr]
     assert anchors, "no anchor residues were identified"
@@ -226,7 +226,7 @@ def test_vicinity_is_seeded_from_cdrs_plus_anchors():
 
 def test_cdr_length_excludes_the_anchors():
     """Anchors widen the vicinity only; total_cdr_length stays on IMGT CDRs."""
-    residues, cdr_seqs = sl.load_imgt_abodybuilder_residues(str(FIXTURE))
+    residues, cdr_seqs = sl.load_imgt_abodybuilder_residues(str(CONSTANT))
     assert sum(len(s) for s in cdr_seqs.values()) == sum(1 for r in residues if r.is_cdr)
     assert sum(1 for r in residues if r.is_cdr_or_anchor) > sum(
         1 for r in residues if r.is_cdr
@@ -243,7 +243,7 @@ def test_psh_is_an_unnormalised_pairwise_sum():
     """
     import copy
 
-    residues, _ = sl.load_imgt_abodybuilder_residues(str(FIXTURE))
+    residues, _ = sl.load_imgt_abodybuilder_residues(str(CONSTANT))
     vicinity = [r for r in residues if r.is_vicinity_surface][:12]
     single = sl.pairwise_patch_score(vicinity, "psh")
 
@@ -262,7 +262,7 @@ def test_psh_is_an_unnormalised_pairwise_sum():
     )
 
 
-# --- SAP fidelity against Chennamsetty et al. (2009) -----------------------
+# SAP confidence against Chennamsetty et al. (2009) tests
 
 def test_hydrophobicity_is_centred_on_glycine():
     """"normalized such that Glycine has a hydrophobicity of zero"."""
@@ -276,7 +276,7 @@ def test_hydrophobicity_is_centred_on_glycine():
 
 def test_sap_is_signed():
     """The metric relies on the sign: hydrophilic surface must score below 0."""
-    _, _, _, _, sap_values = sap.calculate_sap(str(FIXTURE))
+    _, _, _, _, sap_values = sap.calculate_sap(str(CONSTANT))
     assert (sap_values < 0).any(), "no residue scored negative, so the scale is unsigned"
     assert (sap_values > 0).any()
 
@@ -300,7 +300,7 @@ def test_residue_sap_does_not_scale_with_atom_count():
     dominate purely by size: check that the largest residues are not simply
     the top scorers.
     """
-    _, _, _, names, sap_values = sap.calculate_sap(str(FIXTURE))
+    _, _, _, names, sap_values = sap.calculate_sap(str(CONSTANT))
     biggest = {"TRP", "ARG", "TYR", "PHE", "LYS"}
     top_three = [str(names[i]) for i in np.argsort(sap_values)[::-1][:3]]
     assert not all(name in biggest for name in top_three), (
