@@ -1,8 +1,6 @@
 from loguru import logger
-
 from generate_candidates import run_abmpnn
 from pipeline.utils.data_classes import CandidateData, RunConfig
-
 
 def generate_candidates(parent: CandidateData, config: RunConfig) -> list[CandidateData]:
     """
@@ -20,7 +18,7 @@ def generate_candidates(parent: CandidateData, config: RunConfig) -> list[Candid
         model_path=config.abmpnn_weights,
         code_dir=config.proteinmpnn_dir,
     )
-
+    
     candidates = [parent]
     for idx, sequence in enumerate(sequences, start=1):
         if (
