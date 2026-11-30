@@ -7,7 +7,6 @@ import pandas as pd
 
 @dataclass
 class CandidateData:
-    """ """
 
     heavy_sequence: str
     light_sequence: str
@@ -40,8 +39,7 @@ class CandidateData:
 
 @dataclass
 class RunConfig:
-    """ """
-
+   
     heavy_sequence: str
     light_sequence: str
     output_directory: Path
