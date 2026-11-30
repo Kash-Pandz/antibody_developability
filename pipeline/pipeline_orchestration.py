@@ -76,6 +76,7 @@ def computation_step(
 
 def pipeline(config: RunConfig) -> None:
     """
+    Run pipeline.
     """
     logger.remove()
     logger.add(
