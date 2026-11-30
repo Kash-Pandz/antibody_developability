@@ -1,7 +1,7 @@
-# antibody_developtability
+# antibody_developability
 
 ## Purpose 
-An antibody developtability pipeline serving to de-risk candidates in silico before committing to expensive experimental testing. This iteration is for lead optimisation but can be adapted for early-stage development.
+An antibody developability pipeline serving to de-risk candidates in silico before committing to expensive experimental testing. This iteration is for lead optimisation but can be adapted for early-stage development.
 
 ## Background
 
@@ -30,7 +30,7 @@ An antibody developtability pipeline serving to de-risk candidates in silico bef
 
 ## What it does
 
-Takes lead antibody and its antigen complex, generates CDR variants by inverse folding, and scores each one for binding, stability and developtability.
+Takes lead antibody and its antigen complex, generates CDR variants by inverse folding, and scores each one for binding, stability and developability.
 
 | Stage | Tool | Output |
 |---|---|---|
@@ -49,16 +49,16 @@ Takes lead antibody and its antigen complex, generates CDR variants by inverse f
 1. Install Conda
 2. Clone this repository
 ```bash
-git clone https://github.com/Kash-Pandz/antibody_developtability.git
-cd antibody_developtability
+git clone https://github.com/Kash-Pandz/antibody_developability.git
+cd antibody_developability
 ```
 3. Create the environment
 ```bash
-conda env create -f environment.yml -n antibody_developtability
+conda env create -f environment.yml -n antibody_developability
 ```
 4. Activate the environment
 ```bash
-conda activate antibody_developtability
+conda activate antibody_developability
 ```
 
 Binding and stability scoring needs tmol, which is left out of the environment
